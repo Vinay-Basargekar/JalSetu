@@ -467,14 +467,13 @@ export function App() {
       </section>
 
       <div className="wrap dashboard">
-        {appearance.theme === 'classic'
-          ? <ClassicBrief name={scopeName} authority={postal ? undefined : ward?.authority ?? locality.authority}
-              locality={!postal && !ward ? locality : undefined} language={language} />
-          : <WaterSupply authority={postal ? undefined : ward?.authority ?? locality.authority} language={language} />}
+        {appearance.theme !== 'classic' && <WaterSupply authority={postal ? undefined : ward?.authority ?? locality.authority} language={language} />}
         <div className="explorer">
           <section className="map-panel" ref={mapHeading} tabIndex={-1} aria-labelledby="map-heading">
             <PuneMap language={language} locality={locality} postal={postal} locateRequest={mapRequest} mode={mapMode} onModeChange={setMapMode} onSelect={selectArea} ward={ward} onWardSelect={selectWard} />
           </section>
+          {appearance.theme === 'classic' && <ClassicBrief name={scopeName} authority={postal ? undefined : ward?.authority ?? locality.authority}
+            locality={!postal && !ward ? locality : undefined} language={language} />}
 
           {postal ? <PostalPanel pin={postal} language={language} onSelect={locate} /> : ward ? <WardPanel ward={ward} language={language} onSelect={selectArea} /> :
           <section id="my-area" className="area-panel" aria-labelledby="area-heading" tabIndex={-1}>
@@ -494,7 +493,7 @@ export function App() {
             {shareState === 'manual' && <input className="share-input" aria-label={t.manualShare} readOnly
               value={locationUrl(place, language).href} onFocus={(event) => event.currentTarget.select()} />}
             <span role="status" className="sr-only">{shareState === 'copied' ? t.shared : shareState === 'manual' ? t.manualShare : ''}</span>
-            {appearance.theme === 'classic' ? <details className="classic-contact-details">
+            {appearance.theme === 'classic' ? <details key={locality.id} className="classic-contact-details" open>
               <summary>{t.allContacts}<ChevronDown size={18} aria-hidden="true" /></summary>
               <AreaContacts locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />
             </details> : <AreaContacts locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />}

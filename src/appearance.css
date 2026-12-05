@@ -555,9 +555,18 @@
 .treatment-context strong { display: block; color: var(--teal-dark); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 
 /* Classic: keep the next action visible, then let readers open supporting records. */
+[data-theme="classic"] .explorer { grid-template-columns: minmax(0, 1fr); }
+[data-theme="classic"] .map-panel { min-width: 0; }
+[data-theme="classic"] .area-panel { min-width: 0; }
+[data-theme="classic"] .classic-contact-details[open] .contact-directory {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: .8rem;
+}
+[data-theme="classic"] .classic-contact-details[open] .contacts-heading { grid-column: 1 / -1; }
 [data-theme="classic"] .classic-brief {
   display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(14rem, .7fr);
-  gap: clamp(1rem, 2.5vw, 2rem); margin-bottom: 1.1rem;
+  gap: clamp(1rem, 2.5vw, 2rem); margin-bottom: 0;
   padding: clamp(1.1rem, 2.2vw, 1.8rem); background: #f7fbf8;
 }
 [data-theme="classic"] .classic-brief-eyebrow { display: flex; align-items: center; gap: .35rem; color: var(--teal-dark); font-size: .76rem; font-weight: 820; letter-spacing: .045em; text-transform: uppercase; }
@@ -587,7 +596,31 @@
 [data-theme="classic"] .classic-regional-context > summary > small { margin-left: auto; color: var(--muted); font-size: .78rem; font-weight: 500; }
 [data-theme="classic"] .classic-regional-context > summary > svg:last-child { flex-shrink: 0; }
 [data-theme="classic"] .classic-regional-context .water-resources-card { padding-inline: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+@media (min-width: 72rem) {
+  [data-theme="classic"] .dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(19rem, 1fr);
+    gap: 1.1rem;
+    align-items: stretch;
+  }
+  [data-theme="classic"] .explorer { display: contents; }
+  [data-theme="classic"] .classic-brief {
+    grid-column: 2; grid-row: 1;
+    display: flex; flex-direction: column; justify-content: space-between;
+    margin-bottom: 0;
+  }
+  [data-theme="classic"] .classic-brief-actions {
+    padding: 1rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  [data-theme="classic"] .map-panel { grid-column: 1; grid-row: 1; align-self: stretch; }
+  [data-theme="classic"] .map-frame { min-height: 22rem; }
+  [data-theme="classic"] .explorer > .area-panel { grid-column: 1 / -1; grid-row: 2; }
+  [data-theme="classic"] .area-records { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
+}
 @media (max-width: 49rem) {
   [data-theme="classic"] .classic-brief { grid-template-columns: 1fr; }
   [data-theme="classic"] .classic-brief-actions { padding: .8rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  [data-theme="classic"] .classic-contact-details[open] .contact-directory { grid-template-columns: minmax(0, 1fr); }
 }
