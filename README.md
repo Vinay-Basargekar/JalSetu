@@ -47,6 +47,12 @@ To run against the Firestore emulator instead, start it with `gcloud emulators f
 
 ## Deploy to Google Cloud Run
 
+**Live:** https://jalsetu-174794885826.asia-south1.run.app (project `gdp-event-mvbhav`, asia-south1).
+
+Every push to `main` runs `.github/workflows/deploy.yml`. It typechecks, builds and runs the unit tests, then builds the image, syncs the API messages to Firestore and deploys a new revision with no traffic. Traffic moves to that revision only after it passes a smoke test, so a failing commit leaves the live site unchanged. GitHub signs in through Workload Identity Federation, which accepts only `main` of `Vinay-Basargekar/JalSetu`, so there are no keys or repo secrets. The service scales to zero, runs at most 3 instances and has a $10 budget alert, and the image repo deletes images older than 7 days, keeping the 5 newest. Cloud Run reserves paths ending in `z`, so `/healthz` is reachable only from the startup probe, not from outside.
+
+To set this up by hand in a new project instead:
+
 Run in this folder with the Google Cloud CLI installed and an authenticated project with billing. The source deployment uses the included Dockerfile and Cloud Build. Local Docker is optional. The project needs the Cloud Run, Cloud Build and Artifact Registry APIs, plus the deployer and build service account roles in the Google guide.
 
 ```sh
