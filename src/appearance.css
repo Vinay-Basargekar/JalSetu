@@ -624,3 +624,16 @@
   [data-theme="classic"] .classic-brief-actions { padding: .8rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
   [data-theme="classic"] .classic-contact-details[open] .contact-directory { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Quiet street map, distinct ward boundaries and always-readable ward numbers. */
+.map-canvas .leaflet-tile-pane { filter: saturate(.2) brightness(1.1) contrast(.9); }
+.map-canvas .leaflet-tooltip.ward-number-label {
+  padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  color: #1c2b2b; font: 850 clamp(.72rem, .92vw, 1rem)/1 var(--font-sans);
+  text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff,
+    0 0 5px #fff;
+  pointer-events: none;
+}
+.map-canvas .leaflet-tooltip.ward-number-label::before { display: none; }
+.map-canvas .leaflet-tooltip.ward-number-label[data-highlighted="true"] { color: #064f47; font-size: clamp(.88rem, 1.1vw, 1.16rem); }
+.legend-ward { background: linear-gradient(135deg, #b393cf 0 33%, #80c8b9 33% 66%, #d7c68b 66%); border-color: #6b7d7b; }

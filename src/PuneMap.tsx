@@ -6,10 +6,26 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { localities, words, works } from './data'
 import type { Language, Locality } from './data'
-import { localitiesInWard, wardForLocality, wardName } from './wards'
+import { wardForLocality, wardName } from './wards'
 import type { Ward, WardBoundaries } from './wards'
 
-const bounds = L.latLngBounds([18.416, 73.71], [18.69, 73.90])
+const bounds = L.latLngBounds([18.385, 73.70], [18.73, 74.03])
+const wardColours = {
+  PCMC: ['#b393cf', '#a5afe1', '#d7a1bf', '#b7a0d7'],
+  PMC: ['#80c8b9', '#9fd1b0', '#a8cf86', '#d7c68b', '#d5ad8f', '#8ec8cf'],
+}
+const wardOutlines = {
+  PCMC: ['#724495', '#405e9a', '#9a4f77', '#76519d'],
+  PMC: ['#238574', '#438d67', '#5a872b', '#927927', '#a06141', '#367f91'],
+}
+function wardColour(ward: Ward) {
+  const palette = wardColours[ward.authority]
+  return palette[Math.floor((ward.number - 1) / 7) % palette.length]
+}
+function wardOutline(ward: Ward) {
+  const palette = wardOutlines[ward.authority]
+  return palette[Math.floor((ward.number - 1) / 7) % palette.length]
+}
 const positions: Record<string, L.LatLngTuple> = {
   wakad: [18.59934, 73.76249],
   tathawade: [18.61540, 73.75019],
@@ -37,8 +53,8 @@ const labels = {
   wards: words('Wards', 'प्रभाग'),
   wardPicker: words('Find an electoral ward', 'निवडणूक प्रभाग शोधा'),
   wardPlaceholder: words('Select a ward', 'प्रभाग निवडा'),
-  coverage: words('Wards with listed localities', 'परिसरांची नोंद असलेले प्रभाग'),
-  wardYear: words('2025 electoral boundaries', '२०२५ निवडणूक प्रभाग सीमा'),
+  coverage: words('Electoral wards', 'निवडणूक प्रभाग'),
+  wardYear: words('2025 boundaries · colours identify wards, not water status', '२०२५ सीमा · रंग प्रभाग ओळखण्यासाठी आहेत; पाणीपुरवठ्याची स्थिती नाही'),
   loadingWards: words('Loading ward boundaries…', 'प्रभाग सीमा लोड होत आहेत…'),
   wardError: words('Ward boundaries could not load.', 'प्रभाग सीमा लोड होऊ शकल्या नाहीत.'),
   retry: words('Retry', 'पुन्हा प्रयत्न करा'),
@@ -224,7 +240,10 @@ export function PuneMap({ locality, language, onSelect, ward, onWardSelect, post
         if (!(shape instanceof L.Path)) return
         const properties = feature.properties
         paths.set(properties.id, shape)
-        shape.bindTooltip(properties.authority + ' · ' + wardName(properties, language), { sticky: true })
+        shape.bindTooltip(new Intl.NumberFormat(language === 'mr' ? 'mr-IN' : 'en-IN').format(properties.number), {
+          permanent: true, direction: 'center', className: 'ward-number-label', interactive: false,
+        })
+        shape.bindPopup(properties.authority + ' · ' + wardName(properties, language))
         shape.on('click', () => wardSelect.current(properties))
       },
     }).addTo(view)
@@ -240,16 +259,17 @@ export function PuneMap({ locality, language, onSelect, ward, onWardSelect, post
       const path = wardPaths.current.get(properties.id)
       if (!path) continue
       const active = properties.id === highlightedWardId
-      const covered = localitiesInWard(properties).length > 0
+      const colour = wardColour(properties)
       path.setStyle({
-        color: active ? 'var(--ward-active, #07574e)' : 'var(--ward-outline, #637a72)',
-        weight: active ? 3 : 1.35,
-        fillColor: covered ? 'var(--ward-covered, #44ac8a)' : 'var(--ward-other, #dbdfd9)',
-        fillOpacity: active ? 0.53 : covered ? 0.34 : 0.13,
+        color: active ? '#07574e' : wardOutline(properties),
+        weight: active ? 3.5 : 1.65,
+        fillColor: colour,
+        fillOpacity: active ? .76 : .6,
       })
       const element = path.getElement()
       element?.setAttribute('data-ward', properties.id)
       element?.setAttribute('data-highlighted', String(active))
+      path.getTooltip()?.getElement()?.setAttribute('data-highlighted', String(active))
       if (active) path.bringToFront()
     }
   }, [mode, wardData, highlightedWardId, language])
