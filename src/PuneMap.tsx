@@ -30,6 +30,10 @@ const labels = {
   heading: words('Area map', 'परिसराचा नकाशा'),
   details: words('Area details', 'परिसराची माहिती'),
   reset: words('Show all areas', 'सर्व परिसर दाखवा'),
+  selected: words('Selected on map', 'नकाशावर निवडलेले'),
+  chooseLocality: words('Choose a locality', 'परिसर निवडा'),
+  choosePlaceholder: words('Select a locality', 'परिसर निवडा'),
+  help: words('Use the zoom controls or choose a locality or ward below. Map pins show approximate locations.', 'झूम नियंत्रण वापरा किंवा खाली परिसर किंवा प्रभाग निवडा. नकाशावरील खुणा अंदाजे ठिकाणे दाखवतात.'),
   wards: words('Wards', 'प्रभाग'),
   wardPicker: words('Find an electoral ward', 'निवडणूक प्रभाग शोधा'),
   wardPlaceholder: words('Select a ward', 'प्रभाग निवडा'),
@@ -82,7 +86,6 @@ export function PuneMap({ locality, language, onSelect, ward, onWardSelect, post
 
   function changeMode(next: typeof mode) {
     onModeChange(next)
-    if (ward && next !== 'wards') onWardSelect(null)
   }
   const [backgroundUnavailable, setBackgroundUnavailable] = useState(false)
 
@@ -274,8 +277,7 @@ export function PuneMap({ locality, language, onSelect, ward, onWardSelect, post
 
   return <div className="map-explorer">
     <div className="map-header">
-      <h2 id="map-heading"><MapIcon size={18} aria-hidden="true" />{labels.heading[language]}</h2>
-      <a className="text-link map-area-link" href="#my-area">{labels.details[language]}<ArrowDown size={15} aria-hidden="true" /></a>
+      <h2 id="map-heading" tabIndex={-1}><MapIcon size={18} aria-hidden="true" />{labels.heading[language]}</h2>
       <div className="map-layers" role="group" aria-label={labels.layer[language]}>
         <button type="button" aria-pressed={mode === 'wards'} onClick={() => changeMode('wards')}>
           {labels.wards[language]}
@@ -289,7 +291,7 @@ export function PuneMap({ locality, language, onSelect, ward, onWardSelect, post
       </div>
     </div>
     <div className="map-frame">
-      <div ref={container} className="map-canvas" role="region" aria-label={labels.map[language]} />
+      <div ref={container} className="map-canvas" role="region" aria-label={labels.map[language]} aria-describedby="map-help" />
       <div className="map-tools">
         <button type="button" aria-label={labels.zoomIn[language]} onClick={() => map.current?.zoomIn(1, { animate: false })}><Plus size={18} aria-hidden="true" /></button>
         <button type="button" aria-label={labels.zoomOut[language]} onClick={() => map.current?.zoomOut(1, { animate: false })}><Minus size={18} aria-hidden="true" /></button>
@@ -308,6 +310,11 @@ export function PuneMap({ locality, language, onSelect, ward, onWardSelect, post
       {backgroundUnavailable && <p className="map-status" role="status">{labels.unavailable[language]}</p>}
     </div>
     <div className="map-footer">
+      <div className="map-selection">
+        <div><span>{labels.selected[language]}</span><strong>{postal ? postal.code : ward ? ward.authority + ' · ' + wardName(ward, language) : locality.name[language] + ' · ' + locality.authority}</strong></div>
+        <a className="text-link" href="#my-area">{labels.details[language]}<ArrowDown size={15} aria-hidden="true" /></a>
+      </div>
+      <p id="map-help" className="map-help">{labels.help[language]}</p>
       {postal && <div className="postal-key" role="status"><i aria-hidden="true" />{language === 'en' ? 'Postal boundary' : 'पिनची सीमा'} · {postal.code}
         {!postalData && (postalError ? <button type="button" className="text-link" onClick={() => setPostalRetry(n => n+1)}>{language === 'en' ? 'Retry postal outline' : 'सीमा पुन्हा लोड करा'}</button> : '…')}
       </div>}
@@ -317,6 +324,16 @@ export function PuneMap({ locality, language, onSelect, ward, onWardSelect, post
           <small>{(mode === 'wards' && wardData ? labels.wardYear : labels.locations)[language]}</small>
         </div>
       </div>
+      <label className="map-locality-picker">
+        <span>{labels.chooseLocality[language]}</span>
+        <select value={!postal && !ward ? locality.id : ''} onChange={(event) => {
+          const area = localities.find(item => item.id === event.target.value)
+          if (area) onSelect(area)
+        }}>
+          {(postal || ward) && <option value="" disabled>{labels.choosePlaceholder[language]}</option>}
+          {localities.map(area => <option key={area.id} value={area.id}>{area.name[language]} · {area.authority}</option>)}
+        </select>
+      </label>
       {mode === 'wards' && <div className="map-ward-controls">
         {wardData ? <label>
           <span>{labels.wardPicker[language]}</span>

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
-  ArrowRight, ArrowUpRight, Check, Clipboard,
+  ArrowRight, ArrowUpRight, Check, ChevronDown, Clipboard,
   Building2, Droplet, Globe2, HardHat, Link2, MapPin, Newspaper, Phone, X,
 } from 'lucide-react'
 import { authorities, checkedOn, directory, localities, news, pmcCare, works, worksIndex, words } from './data'
@@ -36,10 +36,12 @@ const copy = {
     wardScope: 'Contact assignments use the water department’s service areas.',
     records: 'Works at a glance', tenders: 'Tenders', orders: 'Work orders', checked: 'Sources checked', share: 'Share area', shared: 'Link copied', manualShare: 'Copy this locality link',
     wardOffice: 'Municipal ward office', official: 'Official source', draft: 'Prepare a complaint',
+    backToMap: 'Back to map',
     chartCaption: 'Records available in JalSetu',
     all: 'All records', tender: 'Tender published', workOrder: 'Work order issued',
     tenderAmount: 'Published tender amount', estimate: 'Tender estimate', missingAmount: 'Amount unavailable',
-    payment: 'Payment unverified', source: 'Source', agreement: 'Agreement', noWorks: 'No matching works in this collection.',
+    payment: 'Actual payment not verified', source: 'Source', agreement: 'Agreement', noWorks: 'No matching works in this collection.',
+    recordDetails: 'Record details and documents',
     noNotice: 'No current official notice on file', unknown: 'Water availability has not been verified.',
     noNews: 'No local news in this collection.', news: 'News report', read: 'Read report',
     footer: 'Independent civic information for Pune and Pimpri-Chinchwad.',
@@ -76,6 +78,8 @@ const copy = {
     tenderAmount: 'प्रसिद्ध निविदा रक्कम', estimate: 'निविदेची अंदाजित रक्कम', missingAmount: 'रक्कम उपलब्ध नाही',
     payment: 'देयकाची पुष्टी उपलब्ध नाही', source: 'स्रोत', agreement: 'करारनामा', noWorks: 'या संग्रहात जुळणारी कामे सापडली नाहीत.',
     noNotice: 'सध्याची अधिकृत सूचना उपलब्ध नाही', unknown: 'पाण्याची उपलब्धता पडताळलेली नाही.',
+    backToMap: 'नकाशाकडे परत',
+    recordDetails: 'नोंदीचे तपशील आणि कागदपत्रे',
     noNews: 'या संग्रहात स्थानिक बातम्या नाहीत.', news: 'बातमी', read: 'बातमी वाचा',
     footer: 'पुणे आणि पिंपरी चिंचवडसाठी स्वतंत्र नागरी माहिती.',
     directoryLabel: 'PCMC पाणीपुरवठा संपर्क', worksSourceLabel: 'PCMC कार्यादेश',
@@ -126,40 +130,30 @@ function locationUrl(place: Destination, language: Language) {
 
 function WorkCard({ work, language }: { work: WaterWork; language: Language }) {
   const t = copy[language]
-  const ordered = work.stage === 'workOrder'
-  const steps = [
-    { label: t.tenderStep, value: ordered ? t.referenced : t.published, known: true },
-    { label: t.orderStep, value: ordered ? t.issued : t.unknownStage, known: ordered },
-    { label: t.completion, value: t.unknownStage, known: false },
-  ]
   return <article className="work-card" id={work.id} tabIndex={-1}>
-    <div className="work-main">
-      <div className="work-ident">
-        <span className="section-icon" aria-hidden="true"><HardHat size={20} /></span>
-        <div>
-          <h3>{work.title[language]}</h3>
-          <p className="work-scope"><MapPin size={15} aria-hidden="true" />{work.scope[language]}</p>
-          <p className="work-meta">{work.authority} · {work.reference} · {work.date ? formatDate(work.date, language) : work.fiscalYear}</p>
+    <div className="work-summary">
+      <span className="section-icon" aria-hidden="true"><HardHat size={20} /></span>
+      <div className="work-description">
+        <h3>{work.title[language]}</h3>
+        <p className="work-scope"><MapPin size={15} aria-hidden="true" />{work.scope[language]}</p>
+      </div>
+      <div className="work-primary-amount">
+        <span>{work.amount ? t[work.amount.kind] : t.missingAmount}</span>
+        {work.amount && <strong>{formatAmount(work.amount.rupees, language)}</strong>}
+      </div>
+    </div>
+    <details className="work-disclosure">
+      <summary>{t.recordDetails}<ChevronDown size={17} aria-hidden="true" /></summary>
+      <div className="work-disclosure-body">
+        <p>{work.authority} · {work.reference} · {work.date ? formatDate(work.date, language) : work.fiscalYear}</p>
+        <p>{work.stage === 'workOrder' ? t.workOrder : t.tender} · {t.completion}: {t.unknownStage}</p>
+        <p>{t.payment}</p>
+        <div className="work-links">
+          <ExternalLink source={work.source}>{t.source}</ExternalLink>
+          {work.supportingSource && <ExternalLink source={work.supportingSource}>{t.agreement}</ExternalLink>}
         </div>
       </div>
-      <ol className="work-steps" aria-label={t.timeline}>
-        {steps.map((step) => <li key={step.label} data-known={step.known}>
-          <span className="step-marker" aria-hidden="true">{step.known && <Check size={14} />}</span>
-          <strong>{step.label}</strong><span>{step.value}</span>
-        </li>)}
-      </ol>
-    </div>
-    <div className="work-facts">
-      <div className="work-money">
-        {work.amount ? <div><span>{t[work.amount.kind]}</span><strong>{formatAmount(work.amount.rupees, language)}</strong></div>
-          : <span>{t.missingAmount}</span>}
-        <span>{t.payment}</span>
-      </div>
-      <div className="work-links">
-        <ExternalLink source={work.source}>{t.source}</ExternalLink>
-        {work.supportingSource && <ExternalLink source={work.supportingSource}>{t.agreement}</ExternalLink>}
-      </div>
-    </div>
+    </details>
   </article>
 }
 
@@ -258,9 +252,10 @@ function WardPanel({ ward, language, onSelect }: {
   const authority = authorities[ward.authority]
 
   return <section id="my-area" className="area-panel" aria-labelledby="ward-heading" tabIndex={-1}>
+    <a className="back-to-map" href="#map-heading">← {t.backToMap}</a>
     <div className="ward-title" aria-live="polite">
       <p className="micro-label">{t.electionWard} · {ward.authority}</p>
-      <div className="area-heading"><h2 id="ward-heading">{wardName(ward, language)}</h2></div>
+      <div className="area-heading"><h2 id="ward-heading" tabIndex={-1}>{wardName(ward, language)}</h2></div>
       <p className="area-context">{authority.name[language]}</p>
       {wardLocalityNames(ward,language) && <p className="area-context">{wardLocalityNames(ward,language)}</p>}
     </div>
@@ -345,11 +340,12 @@ export function App() {
   useLayoutEffect(() => {
     if (focusArea.current) {
       focusArea.current = false
-      heading.current?.focus()
+      document.querySelector<HTMLElement>('#my-area h2')?.focus()
     }
   }, [place])
 
   function selectWard(next: Ward | null) {
+    focusArea.current = true
     choose(next ? wardDestination(next) : areaDestination(locality))
   }
 
@@ -434,6 +430,7 @@ export function App() {
 
           {postal ? <PostalPanel pin={postal} language={language} onSelect={locate} /> : ward ? <WardPanel ward={ward} language={language} onSelect={selectArea} /> :
           <section id="my-area" className="area-panel" aria-labelledby="area-heading" tabIndex={-1}>
+            <a className="back-to-map" href="#map-heading">← {t.backToMap}</a>
             <div className="area-heading">
               <div>
                 <h2 id="area-heading" tabIndex={-1} ref={heading}>{locality.name[language]}</h2>

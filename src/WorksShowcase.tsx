@@ -1,46 +1,39 @@
-import { ArrowDownRight, CalendarDays, FileText, MapPin } from 'lucide-react'
+import { Droplet } from 'lucide-react'
 import type { Language, WaterWork } from './data'
-import { ExternalLink } from './ExternalLink'
-import { TenderBreakdown, formatAmount } from './TenderBreakdown'
+import { formatAmount } from './TenderBreakdown'
 
 const copy = {
   en: {
-    summary: 'Published values', featured: 'Featured record', order: 'Work order issued', tender: 'Tender published',
-    amount: 'Published tender amount', estimate: 'Tender estimate', date: 'Record date', reference: 'Reference',
-    details: 'View record below', note: 'Published figures describe procurement records. Actual payments are unverified.',
+    tender: 'Published tender amount', tenders: 'Total published tender amounts',
+    estimate: 'Published estimate', estimates: 'Total published estimates',
+    one: '1 indexed record', many: (count: number) => `${count} indexed records`,
+    note: 'This is a published procurement value, not a verified payment.',
   },
   mr: {
-    summary: 'प्रसिद्ध रकमा', featured: 'प्रमुख नोंद', order: 'कार्यादेश जारी', tender: 'निविदा प्रसिद्ध',
-    amount: 'प्रसिद्ध निविदा रक्कम', estimate: 'निविदेचा अंदाज', date: 'नोंदीची तारीख', reference: 'संदर्भ',
-    details: 'खालील नोंद पाहा', note: 'दाखवलेल्या रकमा खरेदी प्रक्रियेतील नोंदींच्या आहेत. प्रत्यक्ष देयके पडताळलेली नाहीत.',
+    tender: 'प्रसिद्ध निविदा रक्कम', tenders: 'प्रसिद्ध निविदा रकमांची बेरीज',
+    estimate: 'प्रसिद्ध अंदाजित रक्कम', estimates: 'प्रसिद्ध अंदाजित रकमांची बेरीज',
+    one: '१ नोंद', many: (count: number) => `${count} नोंदी`,
+    note: 'ही खरेदी प्रक्रियेतील प्रसिद्ध रक्कम आहे; प्रत्यक्ष देयक पडताळलेले नाही.',
   },
 }
-function formatDate(date: string, language: Language) {
-  return new Intl.DateTimeFormat(language === 'en' ? 'en-IN' : 'mr-IN', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date))
-}
+
 export function WorksShowcase({ works, language }: { works: WaterWork[]; language: Language }) {
-  if (!works.length) return null
+  const tenderRecords = works.filter(work => work.amount?.kind === 'tenderAmount')
+  const records = tenderRecords.length ? tenderRecords : works.filter(work => work.amount?.kind === 'estimate')
+  if (!records.length) return null
+
   const t = copy[language]
-  const featured = works.find(work => work.stage === 'tender') ?? works[0]
-  return <div className="works-showcase">
-    <div className="works-value-panel">
-      <h3><FileText size={20} aria-hidden="true" />{t.summary}</h3>
-      <TenderBreakdown works={works} language={language} />
-      <p className="works-value-note">{t.note}</p>
+  const isTender = tenderRecords.length > 0
+  const total = records.reduce((sum, work) => sum + (work.amount?.rupees ?? 0), 0)
+  const label = isTender ? (records.length === 1 ? t.tender : t.tenders)
+    : (records.length === 1 ? t.estimate : t.estimates)
+
+  return <div className="works-amount-hero">
+    <div className="amount-symbol" aria-hidden="true"><Droplet size={28} strokeWidth={1.8} /></div>
+    <div className="amount-copy">
+      <p className="amount-label">{label}</p>
+      <strong className="amount-number">{formatAmount(total, language)}</strong>
+      <p className="amount-context">{records.length === 1 ? t.one : t.many(records.length)} · {t.note}</p>
     </div>
-    <article className="featured-work">
-      <div className="featured-top"><h3><FileText size={20} aria-hidden="true" />{t.featured}</h3>
-        <span className="featured-status">{featured.stage === 'tender' ? t.tender : t.order}</span></div>
-      <h4>{featured.title[language]}</h4>
-      <p className="featured-location"><MapPin size={17} aria-hidden="true" />{featured.scope[language]}</p>
-      <div className="featured-facts">
-        <div><span>{featured.amount?.kind === 'estimate' ? t.estimate : t.amount}</span>
-          <strong>{featured.amount ? formatAmount(featured.amount.rupees, language) : '—'}</strong></div>
-        <div>{featured.date ? <><CalendarDays size={18} aria-hidden="true" /><span>{t.date}</span><strong>{formatDate(featured.date, language)}</strong></>
-          : <><span>{t.reference}</span><strong>{featured.reference}</strong></>}</div>
-      </div>
-      <div className="featured-links"><a href={'#' + featured.id}>{t.details}<ArrowDownRight size={16} aria-hidden="true" /></a>
-        <ExternalLink source={featured.source}>{language === 'en' ? 'Official record' : 'मूळ नोंद'}</ExternalLink></div>
-    </article>
   </div>
 }

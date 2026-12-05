@@ -9,8 +9,9 @@ export function PostalPanel({pin,language,onSelect}: {pin: PostalArea; language:
   const mr = language === 'mr'
   const areas = localities.filter(a => pin.localities.includes(a.id))
   return <section id="my-area" className="area-panel postal-panel" aria-labelledby="pin-heading">
+    <a className="back-to-map" href="#map-heading">← {mr ? 'नकाशाकडे परत' : 'Back to map'}</a>
     <p className="micro-label">{mr ? 'भारतीय डाक · टपाल क्षेत्र' : 'India Post · Postal area'}</p>
-    <div className="area-heading"><h2 id="pin-heading">{placeName(pinDestination(pin),language)}</h2></div>
+    <div className="area-heading"><h2 id="pin-heading" tabIndex={-1}>{placeName(pinDestination(pin),language)}</h2></div>
     <p className="area-context">{pin.offices.join(', ')}</p>
     <section className="ward-coverage">
       <h3>{mr ? 'या पिनमधील परिसरांच्या खुणा' : 'Indexed locality pins within this PIN'}</h3>
