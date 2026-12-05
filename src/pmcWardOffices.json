@@ -1,0 +1,268 @@
+[
+  {
+    "name": "VishramBagwada Ward Office",
+    "address": "PMC Commercial Building, 802, Sadashiv Peth, Near Shanipar, Pune, 411030",
+    "phone": "02025597600",
+    "email": "vishrambaugwada@punecorporation.org",
+    "zone": "DMC ZONE NO. 5",
+    "wardIds": [
+      "PMC-25",
+      "PMC-26",
+      "PMC-27"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Rajesh Gurram",
+        "phone": "+919689931278"
+      }
+    ]
+  },
+  {
+    "name": "Ch. Shivajinagar – Ghole Road Ward Office",
+    "address": "Opposite PMC Press, Ghole Road, Pune, 411004.",
+    "phone": "02025501500",
+    "email": "shivajinagar@punecorporation.org",
+    "zone": "DMC ZONE NO. 2",
+    "wardIds": [
+      "PMC-7",
+      "PMC-12"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Balasaheb Dhavale Patil",
+        "phone": "+919764700700"
+      }
+    ]
+  },
+  {
+    "name": "Wanawadi Ward Office",
+    "address": "Wanawadi Ward Office, KPCT Mall, Near Inamdar Hospital, Shivarkar Road, Fatimanagar, Pune - 411040",
+    "phone": "02025506250",
+    "email": "wanawadi@punecorporation.org",
+    "zone": "DMC ZONE NO. 4",
+    "wardIds": [
+      "PMC-18",
+      "PMC-19"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Amol Pawar",
+        "phone": "+919689953330"
+      }
+    ]
+  },
+  {
+    "name": "Dhankawadi - Katraj - Ambegaon Ward Office",
+    "address": "Dhankawadi Katraj Ambegaon Ward Office, Late Madhavrao Shankarrao Kadam Bhavan, Opposite Rajiv Gandhi Zoological Park, Katraj, Pune – 411046",
+    "phone": "02025508904",
+    "email": "dhankawadi@punecorporation.org",
+    "zone": "DMC ZONE NO. 3",
+    "wardIds": [
+      "PMC-36",
+      "PMC-37",
+      "PMC-38"
+    ],
+    "officers": [
+      {
+        "name": "Smt. Surekha Bhange",
+        "phone": "+919764620477"
+      }
+    ]
+  },
+  {
+    "name": "Kasaba Peth Ward Office",
+    "address": "Kasba Peth Ward Office, Late Tukaram Haribhau Jawale Bhavan, 930, Veer Santaji Ghorpade Path, Kasba Peth, Pune – 411011",
+    "phone": "02025507200",
+    "email": "kasbapeth@punecorporation.org",
+    "zone": "DMC ZONE NO. 5",
+    "wardIds": [
+      "PMC-22",
+      "PMC-23",
+      "PMC-24"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Timayya Jangale",
+        "phone": "+919860736670"
+      }
+    ]
+  },
+  {
+    "name": "Sinhgad Road Ward Office",
+    "address": "Rajmata Jijau Multipurpose Center (New Sinhagad Road Regional Office), Near Vadgaon Budruk Goyalganga Society, Pune 411041.",
+    "phone": "02025508200",
+    "email": "sinhgadroad@punecorporation.org",
+    "zone": "DMC ZONE NO. 3",
+    "wardIds": [
+      "PMC-28",
+      "PMC-33",
+      "PMC-34",
+      "PMC-35"
+    ],
+    "officers": [
+      {
+        "name": "Smt. Pradnya Potdar",
+        "phone": "+917722004567"
+      }
+    ]
+  },
+  {
+    "name": "Warje - Karvenagar Ward Office",
+    "address": "S.No. 19/2, Near Swpnashilp Society, OPP. Kothrud City Pride, Kothrud, Pune 411038.",
+    "phone": "02025597700",
+    "email": "warjekarvenagar@punecorporation.org",
+    "zone": "DMC ZONE NO. 3",
+    "wardIds": [
+      "PMC-29",
+      "PMC-30",
+      "PMC-32"
+    ],
+    "officers": [
+      {
+        "name": "Smt. Asmita Tambe",
+        "phone": "+919730721166"
+      }
+    ]
+  },
+  {
+    "name": "Kothrud - Bawdhan Ward Office",
+    "address": "Golden Hind Building, Behind Paranjape School,Bhelkenagar Chowk D.P.Road, Kothrud, Pune, 411038.",
+    "phone": "02025501600",
+    "email": "kothrud@punecorporation.org",
+    "zone": "DMC ZONE NO. 2",
+    "wardIds": [
+      "PMC-10",
+      "PMC-11",
+      "PMC-31"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Suhas Mahadev Jadhav",
+        "phone": "+919689931160"
+      }
+    ]
+  },
+  {
+    "name": "Bibwewadi Ward Office",
+    "address": "Utsav Building Corner, 2nd Floor, Near Market Yard Corner, Pune 411037",
+    "phone": "02025508700",
+    "email": "bibwewadi@punecorporation.org",
+    "zone": "DMC ZONE NO. 5",
+    "wardIds": [
+      "PMC-20",
+      "PMC-21",
+      "PMC-39"
+    ],
+    "officers": [
+      {
+        "name": "Smt. Sheetal Wakade",
+        "phone": "+919422320697"
+      }
+    ]
+  },
+  {
+    "name": "Dhole Patil Road Ward Office",
+    "address": "Dhole Patil Road Ward Office, Rajarshi Shahu Maharaj Road, Pune, 411001",
+    "phone": "02025597394",
+    "email": "dholepatil@punecorporation.org",
+    "zone": "DMC ZONE NO. 1",
+    "wardIds": [
+      "PMC-13",
+      "PMC-14"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Bhaskar Mahadik",
+        "phone": "+919923831616"
+      }
+    ]
+  },
+  {
+    "name": "Hadapsar - Manjari Ward Office",
+    "address": "Near Pandit J. Nehru Market, Hadapsar, Pune 411028.",
+    "phone": "02025597400",
+    "email": "hadapsar@punecorporation.org",
+    "zone": "DMC ZONE NO. 4",
+    "wardIds": [
+      "PMC-15",
+      "PMC-16",
+      "PMC-17"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Kunal Dhumal",
+        "phone": "+918856976606"
+      }
+    ]
+  },
+  {
+    "name": "Kondhwa - Undri Ward office",
+    "address": "Kondhwa Undri Ward Office, Sawant Corner, Behind JSPM Building, Katraj Chowk, Katraj, Pune – 411046",
+    "phone": "02025508800",
+    "email": "kondhwa@punecorporation.org",
+    "zone": "DMC ZONE NO. 4",
+    "wardIds": [
+      "PMC-40",
+      "PMC-41"
+    ],
+    "officers": [
+      {
+        "name": "Smt. Suchita Pansare",
+        "phone": "+919028887631"
+      }
+    ]
+  },
+  {
+    "name": "Aundh - Baner Ward Office",
+    "address": "Aundh - Baner Ward Office, Maharaja Sayajirao Gaikwad Udyog Bhavan, Aundh, Pune, 411067",
+    "phone": "02025597100",
+    "email": "aundh@punecorporation.org",
+    "zone": "DMC ZONE NO. 2",
+    "wardIds": [
+      "PMC-8",
+      "PMC-9"
+    ],
+    "officers": [
+      {
+        "name": "Smt. Indrayani Karche",
+        "phone": "+918983000369"
+      }
+    ]
+  },
+  {
+    "name": "Nagar Road - Wagholi Ward Office",
+    "address": "Nagar Road Wagholi Ward Office, New Building, Pune – 411014",
+    "phone": "02025509000",
+    "email": "nagarroad@punecorporation.org",
+    "zone": "DMC ZONE NO. 1",
+    "wardIds": [
+      "PMC-1",
+      "PMC-2",
+      "PMC-3"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Somnath Adhav",
+        "phone": "+918625072110"
+      }
+    ]
+  },
+  {
+    "name": "Yerawada - Vadgaonsheri Ward Office",
+    "address": "Yerawada Vadgaonsheri Ward Office, Near Sargam Hotel, Gunjan Theatre Chowk, Yerawada, Pune – 411006",
+    "phone": "02025509100",
+    "email": "yerwada@punecorporation.org",
+    "zone": "DMC ZONE NO. 1",
+    "wardIds": [
+      "PMC-4",
+      "PMC-5",
+      "PMC-6"
+    ],
+    "officers": [
+      {
+        "name": "Shri. Govind Dharma Dangat",
+        "phone": "+919689932651"
+      }
+    ]
+  }
+]

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Clipboard,
-  Building2, Droplet, Globe2, HardHat, Link2, MapPin, Newspaper, Phone, X,
+  Building2, Droplet, Globe2, HardHat, Link2, Mail, MapPin, Newspaper, Phone, Waves, X,
 } from 'lucide-react'
 import { authorities, checkedOn, directory, localities, news, pmcCare, works, worksIndex, words } from './data'
 import type { Language, Locality, LocalNews, WaterWork } from './data'
@@ -20,6 +20,9 @@ import { nagrikPune, neerPune, pcRegionalDirectory, pmcWardDirectory } from './c
 import { ExternalLink } from './ExternalLink'
 import { localitiesInWard, wardGeometrySource, wardName, wardSources } from './wards'
 import type { Ward } from './wards'
+import { officeForWard, pmcWardOfficeCheckedOn, pmcWardOfficeSource } from './wardOfficeDirectory'
+import { WaterResources, WaterSupply } from './WaterContext'
+import { ClassicBrief } from './ClassicBrief'
 
 const copy = {
   en: {
@@ -34,6 +37,11 @@ const copy = {
     wardLocalities: 'Locality pins in this ward',
     noWardRecords: 'JalSetu has no indexed locality pins in this ward yet.',
     wardScope: 'Contact assignments use the water department’s service areas.',
+    wardOfficeIntro: 'Municipal office responsible for this electoral ward',
+    wardOfficer: 'Listed ward office officer',
+    wardOfficeNote: 'This is the municipal ward office. Water engineers may serve different areas.',
+    wardOfficeChecked: 'Directory checked',
+    wardNoOffice: 'A ward-specific office is not verified in this collection. Use the official municipal help channel below.',
     records: 'Works at a glance', tenders: 'Tenders', orders: 'Work orders', checked: 'Sources checked', share: 'Share area', shared: 'Link copied', manualShare: 'Copy this locality link',
     wardOffice: 'Municipal ward office', official: 'Official source', draft: 'Prepare a complaint',
     backToMap: 'Back to map',
@@ -42,6 +50,11 @@ const copy = {
     tenderAmount: 'Published tender amount', estimate: 'Tender estimate', missingAmount: 'Amount unavailable',
     payment: 'Actual payment not verified', source: 'Source', agreement: 'Agreement', noWorks: 'No matching works in this collection.',
     recordDetails: 'Record details and documents',
+    allContacts: 'All contacts and complaint channels', showRecords: 'Show work records', showUpdates: 'Show local reports',
+    regionalContext: 'Regional water context',
+    moreHelp: (area: string) => `More help in ${area}`,
+    projectInfo: 'Project information', contractor: 'Contractor', awarded: 'Awarded value', deadline: 'Completion deadline',
+    unavailable: 'Not verified in current index', documents: 'Available documents', sourceDate: 'Record date',
     noNotice: 'No current official notice on file', unknown: 'Water availability has not been verified.',
     noNews: 'No local news in this collection.', news: 'News report', read: 'Read report',
     footer: 'Independent civic information for Pune and Pimpri-Chinchwad.',
@@ -71,6 +84,11 @@ const copy = {
     wardLocalities: 'या प्रभागातील परिसरांच्या खुणा',
     noWardRecords: 'जलसेतूवर या प्रभागातील परिसरांच्या नोंदी अद्याप नाहीत.',
     wardScope: 'संपर्क पाणीपुरवठा विभागाच्या सेवा क्षेत्रानुसार दिले आहेत.',
+    wardOfficeIntro: 'या निवडणूक प्रभागासाठी महापालिकेचे कार्यालय',
+    wardOfficer: 'निर्देशिकेत नमूद क्षेत्रीय अधिकारी',
+    wardOfficeNote: 'हे महापालिकेचे क्षेत्रीय कार्यालय आहे. पाणीपुरवठा अभियंत्यांची सेवा क्षेत्रे वेगळी असू शकतात.',
+    wardOfficeChecked: 'निर्देशिका तपासली',
+    wardNoOffice: 'या संग्रहात प्रभागाचे कार्यालय पडताळलेले नाही. खालील अधिकृत महापालिका संपर्क वापरा.',
     records: 'कामांचा आढावा', tenders: 'निविदा', orders: 'कार्यादेश', checked: 'स्रोत तपासले', share: 'परिसराची लिंक', shared: 'लिंक कॉपी झाली', manualShare: 'परिसराची लिंक कॉपी करा',
     wardOffice: 'महापालिका क्षेत्रीय कार्यालय', official: 'अधिकृत स्रोत', draft: 'तक्रारीचा मसुदा',
     chartCaption: 'जलसेतूवरील उपलब्ध नोंदी',
@@ -80,6 +98,11 @@ const copy = {
     noNotice: 'सध्याची अधिकृत सूचना उपलब्ध नाही', unknown: 'पाण्याची उपलब्धता पडताळलेली नाही.',
     backToMap: 'नकाशाकडे परत',
     recordDetails: 'नोंदीचे तपशील आणि कागदपत्रे',
+    allContacts: 'सर्व संपर्क आणि तक्रार पर्याय', showRecords: 'कामांच्या नोंदी पाहा', showUpdates: 'स्थानिक बातम्या पाहा',
+    regionalContext: 'प्रादेशिक जलस्रोतांचा संदर्भ',
+    moreHelp: (area: string) => `${area} परिसरातील मदतीचे इतर पर्याय`,
+    projectInfo: 'प्रकल्पाची माहिती', contractor: 'कंत्राटदार', awarded: 'मंजूर कंत्राट रक्कम', deadline: 'पूर्ण होण्याची मुदत',
+    unavailable: 'सध्याच्या संग्रहात पडताळलेले नाही', documents: 'उपलब्ध कागदपत्रे', sourceDate: 'नोंदीची तारीख',
     noNews: 'या संग्रहात स्थानिक बातम्या नाहीत.', news: 'बातमी', read: 'बातमी वाचा',
     footer: 'पुणे आणि पिंपरी चिंचवडसाठी स्वतंत्र नागरी माहिती.',
     directoryLabel: 'PCMC पाणीपुरवठा संपर्क', worksSourceLabel: 'PCMC कार्यादेश',
@@ -146,12 +169,19 @@ function WorkCard({ work, language }: { work: WaterWork; language: Language }) {
       <summary>{t.recordDetails}<ChevronDown size={17} aria-hidden="true" /></summary>
       <div className="work-disclosure-body">
         <p>{work.authority} · {work.reference} · {work.date ? formatDate(work.date, language) : work.fiscalYear}</p>
-        <p>{work.stage === 'workOrder' ? t.workOrder : t.tender} · {t.completion}: {t.unknownStage}</p>
-        <p>{t.payment}</p>
-        <div className="work-links">
-          <ExternalLink source={work.source}>{t.source}</ExternalLink>
-          {work.supportingSource && <ExternalLink source={work.supportingSource}>{t.agreement}</ExternalLink>}
-        </div>
+        <h4>{t.projectInfo}</h4>
+        <dl className="work-detail-grid">
+          <div><dt>{t.contractor}</dt><dd>{t.unavailable}</dd></div>
+          <div><dt>{t.awarded}</dt><dd>{t.unavailable}</dd></div>
+          <div><dt>{t.deadline}</dt><dd>{t.unavailable}</dd></div>
+          <div><dt>{t.completion}</dt><dd>{t.unknownStage}</dd></div>
+          <div><dt>{t.payment}</dt><dd>{t.unknownStage}</dd></div>
+        </dl>
+        <h4>{t.documents}</h4>
+        <ol className="work-documents">
+          <li><span>{work.stage === 'workOrder' ? t.workOrder : t.tender}{work.date && <> · {t.sourceDate}: <time dateTime={work.date}>{formatDate(work.date, language)}</time></>}</span><ExternalLink source={work.source}>{work.source.label}</ExternalLink></li>
+          {work.supportingSource && <li><span>{t.agreement}</span><ExternalLink source={work.supportingSource}>{work.supportingSource.label}</ExternalLink></li>}
+        </ol>
       </div>
     </details>
   </article>
@@ -250,6 +280,7 @@ function WardPanel({ ward, language, onSelect }: {
   const t = copy[language]
   const areas = localitiesInWard(ward)
   const authority = authorities[ward.authority]
+  const office = officeForWard(ward)
 
   return <section id="my-area" className="area-panel" aria-labelledby="ward-heading" tabIndex={-1}>
     <a className="back-to-map" href="#map-heading">← {t.backToMap}</a>
@@ -259,6 +290,18 @@ function WardPanel({ ward, language, onSelect }: {
       <p className="area-context">{authority.name[language]}</p>
       {wardLocalityNames(ward,language) && <p className="area-context">{wardLocalityNames(ward,language)}</p>}
     </div>
+    {office ? <section className="ward-office-card" aria-labelledby="ward-office-heading">
+      <p className="micro-label">{t.wardOfficeIntro}</p>
+      <h3 id="ward-office-heading"><Building2 size={18} aria-hidden="true" />{office.name}</h3>
+      <p>{office.address}</p>
+      <div className="ward-office-contacts">
+        <a href={'tel:' + office.phone}><Phone size={16} aria-hidden="true" />{office.phone}</a>
+        <a href={'mailto:' + office.email}><Mail size={16} aria-hidden="true" />{office.email}</a>
+      </div>
+      {office.officers.map(person => <p key={person.phone} className="ward-officer">{t.wardOfficer}: {person.name} · <a href={'tel:' + person.phone}>{person.phone}</a></p>)}
+      <p className="ward-office-note">{t.wardOfficeNote}</p>
+      <p className="ward-office-source"><ExternalLink source={pmcWardOfficeSource}>{t.official}</ExternalLink> · {t.wardOfficeChecked} <time dateTime={pmcWardOfficeCheckedOn}>{formatDate(pmcWardOfficeCheckedOn, language)}</time></p>
+    </section> : <p className="ward-office-note">{t.wardNoOffice}</p>}
     <section className="ward-coverage" aria-labelledby="ward-coverage-heading">
       <h3 id="ward-coverage-heading">{t.wardLocalities}</h3>
       {areas.length ? <ul className="ward-localities">
@@ -276,6 +319,7 @@ function WardPanel({ ward, language, onSelect }: {
       <a className="text-link" href={'tel:' + authority.helpline}>
         <Phone size={16} aria-hidden="true" />{authority.helpName} · {authority.helpline}
       </a>
+      {ward.authority === 'PCMC' && <ExternalLink source={directory}>{t.directoryLabel}</ExternalLink>}
       <ExternalLink source={wardSources[ward.authority]}>{t.wardMap + ' · ' + wardSources[ward.authority].label}</ExternalLink>
     </div>
   </section>
@@ -423,6 +467,10 @@ export function App() {
       </section>
 
       <div className="wrap dashboard">
+        {appearance.theme === 'classic'
+          ? <ClassicBrief name={scopeName} authority={postal ? undefined : ward?.authority ?? locality.authority}
+              locality={!postal && !ward ? locality : undefined} language={language} />
+          : <WaterSupply authority={postal ? undefined : ward?.authority ?? locality.authority} language={language} />}
         <div className="explorer">
           <section className="map-panel" ref={mapHeading} tabIndex={-1} aria-labelledby="map-heading">
             <PuneMap language={language} locality={locality} postal={postal} locateRequest={mapRequest} mode={mapMode} onModeChange={setMapMode} onSelect={selectArea} ward={ward} onWardSelect={selectWard} />
@@ -433,9 +481,11 @@ export function App() {
             <a className="back-to-map" href="#map-heading">← {t.backToMap}</a>
             <div className="area-heading">
               <div>
-                <h2 id="area-heading" tabIndex={-1} ref={heading}>{locality.name[language]}</h2>
-                <p className="area-context">{authority.name[language]} ({locality.authority})</p>
-                {locality.area && <p className="area-context service-area">{locality.area[language]}</p>}
+                <h2 id="area-heading" tabIndex={-1} ref={heading}>{appearance.theme === 'classic' ? t.moreHelp(locality.name[language]) : locality.name[language]}</h2>
+                {appearance.theme !== 'classic' && <>
+                  <p className="area-context">{authority.name[language]} ({locality.authority})</p>
+                  {locality.area && <p className="area-context service-area">{locality.area[language]}</p>}
+                </>}
               </div>
               <button className="share-button" type="button" onClick={share} aria-label={t.share} title={t.share}>
                 {shareState === 'copied' ? <Check size={19} aria-hidden="true" /> : <Link2 size={19} aria-hidden="true" />}
@@ -444,7 +494,10 @@ export function App() {
             {shareState === 'manual' && <input className="share-input" aria-label={t.manualShare} readOnly
               value={locationUrl(place, language).href} onFocus={(event) => event.currentTarget.select()} />}
             <span role="status" className="sr-only">{shareState === 'copied' ? t.shared : shareState === 'manual' ? t.manualShare : ''}</span>
-            <AreaContacts locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />
+            {appearance.theme === 'classic' ? <details className="classic-contact-details">
+              <summary>{t.allContacts}<ChevronDown size={18} aria-hidden="true" /></summary>
+              <AreaContacts locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />
+            </details> : <AreaContacts locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />}
           </section>}
         </div>
 
@@ -462,15 +515,31 @@ export function App() {
               </label>
             </div>
             <WorksShowcase works={visibleWorks} language={language} />
-            {visibleWorks.length ? <div className="work-list">
+            {appearance.theme === 'classic' ? <>
+              {visibleWorks[0] && <p className="classic-work-preview"><strong>{visibleWorks[0].title[language]}</strong><span><MapPin size={15} aria-hidden="true" />{visibleWorks[0].scope[language]}</span></p>}
+              <details className="classic-section-details">
+                <summary>{t.showRecords} ({visibleWorks.length})<ChevronDown size={18} aria-hidden="true" /></summary>
+                {visibleWorks.length ? <div className="work-list">
+                  {visibleWorks.map((work) => <WorkCard key={work.id} work={work} language={language} />)}
+                </div> : <p className="empty">{localWorks.length ? t.noWorks : t.noActivity}</p>}
+              </details>
+            </> : visibleWorks.length ? <div className="work-list">
               {visibleWorks.map((work) => <WorkCard key={work.id} work={work} language={language} />)}
             </div> : <p className="empty">{localWorks.length ? t.noWorks : t.noActivity}</p>}
           </section>
           <section id="updates" className="content-card" aria-labelledby="updates-heading">
             <div className="section-heading"><h2 id="updates-heading"><Newspaper size={22} aria-hidden="true" />{t.updates}</h2></div>
-            {localNews.length ? localNews.map((item) => <UpdateCard key={item.id} item={item} language={language} />)
+            {appearance.theme === 'classic' ? <details className="classic-section-details">
+              <summary>{t.showUpdates} ({localNews.length})<ChevronDown size={18} aria-hidden="true" /></summary>
+              {localNews.length ? localNews.map((item) => <UpdateCard key={item.id} item={item} language={language} />)
+                : <p className="no-news">{t.noNews}</p>}
+            </details> : localNews.length ? localNews.map((item) => <UpdateCard key={item.id} item={item} language={language} />)
               : <p className="no-news">{t.noNews}</p>}
           </section>
+          {appearance.theme === 'classic' ? <details id="regional" className="classic-regional-context content-card">
+            <summary><span><Waves size={21} aria-hidden="true" />{t.regionalContext}</span><small>{language === 'en' ? 'Snapshot: 3 Dec 2026 · not a local supply reading' : 'नोंद: ३ डिसेंबर २०२६ · स्थानिक पुरवठ्याची नोंद नाही'}</small><ChevronDown size={18} aria-hidden="true" /></summary>
+            <WaterResources language={language} />
+          </details> : <WaterResources language={language} />}
         </div>
 
       </div>
@@ -484,8 +553,9 @@ export function App() {
             </a>
             <p>{t.footer}</p>
           </div>
-          <section className="sources-panel" aria-labelledby="sources-title">
-            <h2 id="sources-title">{t.sources}</h2>
+          <details className="footer-sources">
+            <summary>{t.sources}<ChevronDown size={16} aria-hidden="true" /></summary>
+          <div className="sources-panel">
             <p>{t.coverage}</p>
             <ul className="source-links">
               <li><ExternalLink source={directory}>{t.directoryLabel}</ExternalLink></li>
@@ -500,7 +570,8 @@ export function App() {
               <li><ExternalLink source={nagrikPune}>{t.nagrikLabel}</ExternalLink></li>
               <li><ExternalLink source={neerPune}>{t.neerLabel}</ExternalLink></li>
             </ul>
-          </section>
+          </div>
+          </details>
         </div>
         <div className="footer-credits">
           <label className="shortcut-setting"><input type="checkbox" checked={appearance.shortcut}

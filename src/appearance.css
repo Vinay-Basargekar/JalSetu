@@ -482,3 +482,112 @@
 }
 [data-theme="nouveau"] .map-locality-picker select { border-radius: 1rem; }
 [data-theme="minimal"] .map-locality-picker select { border-radius: 2px; border-color: #888177; }
+
+/* Compact footer: source directory is available on demand. */
+.site-footer .footer-content { padding-block: 1rem .25rem; }
+.site-footer .footer-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; }
+.site-footer .footer-identity { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; }
+.site-footer .footer-identity .brand { font-size: 1.15rem; }
+.site-footer .footer-identity .brand-icon { width: 2rem; height: 2rem; }
+.site-footer .footer-identity p { font-size: .78rem; margin: 0; max-width: 42ch; }
+.footer-sources { margin-left: auto; }
+.footer-sources > summary { display: flex; align-items: center; gap: .6rem; cursor: pointer; list-style: none; min-height: 2.75rem; color: var(--teal-dark); font-size: .85rem; font-weight: 750; }
+.footer-sources > summary::-webkit-details-marker { display: none; }
+.footer-sources[open] { flex-basis: 100%; }
+.footer-sources[open] > summary svg { transform: rotate(180deg); }
+.site-footer .sources-panel p, .site-footer .source-links a, .site-footer .independent-sources { font-size: .8rem; }
+.site-footer .footer-credits { display: flex; gap: .3rem 1rem; margin-top: .5rem; padding-top: .5rem; font-size: .72rem; }
+.site-footer .footer-credits a { font-size: inherit; }
+.site-footer .footer-skyline { height: 2.5rem; margin-top: 0; }
+@media (max-width: 35rem) {
+  .footer-sources { margin-left: 0; }
+  .site-footer .footer-credits { align-items: start; }
+}
+
+.ward-office-card { margin-top: .9rem; padding: .9rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface-subtle); }
+.ward-office-card .micro-label { margin-bottom: .35rem; }
+.ward-office-card h3 { display: flex; align-items: center; gap: .4rem; font-size: 1.02rem; font-weight: 800; }
+.ward-office-card h3 svg { flex-shrink: 0; color: var(--teal-dark); }
+.ward-office-card > p:not(.micro-label) { margin-top: .3rem; font-size: .82rem; line-height: 1.45; }
+.ward-office-contacts { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; }
+.ward-office-contacts a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.4rem; color: var(--teal-dark); font-size: .84rem; font-weight: 750; overflow-wrap: anywhere; }
+.ward-office-note { color: var(--muted); font-size: .8rem; }
+.ward-office-source { color: var(--muted); }
+.ward-office-source a, .ward-officer a { color: var(--teal-dark); text-decoration: underline; text-underline-offset: .15em; }
+[data-theme="nouveau"] .ward-office-card { border-radius: 1rem; }
+[data-theme="minimal"] .ward-office-card { border-radius: 2px; }
+
+/* Water supply and regional source context. */
+.water-supply-card, .water-resources-card { grid-column: 1 / -1; }
+.supply-state { display: flex; align-items: start; gap: .75rem; padding-block: 1rem .65rem; }
+.supply-state .section-icon { flex-shrink: 0; }
+.supply-state strong { display: block; font-size: 1rem; }
+.supply-state p { margin-top: .3rem; color: var(--muted); font-size: .86rem; }
+.context-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 1rem; padding-top: .6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+.resource-scope { margin-top: .35rem; color: var(--muted); font-size: .82rem; }
+.resource-intro { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .8rem; margin: .9rem 0 .65rem; }
+.resource-intro span { color: var(--muted); font-size: .8rem; }
+.reservoir-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .55rem; }
+.reservoir { padding: .7rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface-subtle); }
+.reservoir-heading { display: flex; justify-content: space-between; gap: .4rem; align-items: baseline; }
+.reservoir h3 { font-size: .85rem; font-weight: 750; }
+.reservoir-heading strong { color: var(--teal-dark); font-size: 1.04rem; font-variant-numeric: tabular-nums; }
+.reservoir-track { height: .42rem; margin: .55rem 0 .35rem; border-radius: 1rem; background: var(--line); overflow: hidden; }
+.reservoir-track span { display: block; height: 100%; border-radius: inherit; background: var(--teal-dark); }
+.reservoir p, .resource-note { color: var(--muted); font-size: .75rem; }
+.resource-note { margin-top: .8rem; }
+.resource-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; }
+.work-disclosure-body h4 { color: var(--ink); font-size: .82rem; font-weight: 800; }
+.work-detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem .8rem; }
+.work-detail-grid dt { color: var(--ink); font-weight: 700; }
+.work-detail-grid dd { margin: 0; }
+.work-documents { display: grid; gap: .45rem; padding-left: 1.2rem; list-style: decimal; }
+.work-documents li { padding-left: .2rem; }
+.work-documents li > span { display: block; }
+@media (max-width: 49rem) { .reservoir-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 28rem) { .reservoir-grid, .work-detail-grid { grid-template-columns: 1fr; } }
+[data-theme="nouveau"] .reservoir { border-radius: 1rem; }
+[data-theme="minimal"] .reservoir { border-radius: 2px; }
+.dashboard > .water-supply-card { margin-bottom: 1.1rem; }
+.treatment-context { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.treatment-context span, .treatment-context p { color: var(--muted); font-size: .76rem; }
+.treatment-context h3 { font-size: .86rem; font-weight: 800; }
+.treatment-context strong { display: block; color: var(--teal-dark); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+
+/* Classic: keep the next action visible, then let readers open supporting records. */
+[data-theme="classic"] .classic-brief {
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(14rem, .7fr);
+  gap: clamp(1rem, 2.5vw, 2rem); margin-bottom: 1.1rem;
+  padding: clamp(1.1rem, 2.2vw, 1.8rem); background: #f7fbf8;
+}
+[data-theme="classic"] .classic-brief-eyebrow { display: flex; align-items: center; gap: .35rem; color: var(--teal-dark); font-size: .76rem; font-weight: 820; letter-spacing: .045em; text-transform: uppercase; }
+[data-theme="classic"] .classic-brief h2 { margin-top: .35rem; font: 670 clamp(1.8rem, 3.1vw, 2.7rem)/1.08 var(--serif); letter-spacing: -.035em; }
+[data-theme="classic"] .classic-brief-authority { margin-top: .3rem; color: var(--muted); font-size: .85rem; }
+[data-theme="classic"] .classic-brief-status { display: flex; align-items: flex-start; gap: .5rem; max-width: 62ch; margin-top: .75rem; color: var(--ink); font-size: .94rem; line-height: 1.5; }
+[data-theme="classic"] .classic-brief-status svg { flex-shrink: 0; margin-top: .1rem; color: var(--teal-dark); }
+[data-theme="classic"] .classic-brief-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem 1rem; margin-top: .75rem; color: var(--muted); font-size: .77rem; }
+[data-theme="classic"] .classic-brief-actions { display: flex; flex-direction: column; justify-content: center; gap: .8rem; padding-left: clamp(.8rem, 2vw, 1.5rem); border-left: 1px solid var(--line); }
+[data-theme="classic"] .classic-brief-contact { display: grid; gap: .18rem; }
+[data-theme="classic"] .classic-brief-contact > span { color: var(--muted); font-size: .78rem; }
+[data-theme="classic"] .classic-brief-contact strong { font-size: 1rem; }
+[data-theme="classic"] .classic-brief-contact a, [data-theme="classic"] .classic-map-link { display: inline-flex; align-items: center; gap: .4rem; width: fit-content; min-height: 2.75rem; color: var(--teal-dark); font-size: .87rem; font-weight: 800; }
+[data-theme="classic"] .classic-brief-links { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
+[data-theme="classic"] .classic-brief-links .button { display: inline-flex; align-items: center; gap: .45rem; text-align: center; }
+[data-theme="classic"] .classic-contact-details, [data-theme="classic"] .classic-section-details { margin-top: .9rem; border-top: 1px solid var(--line); }
+[data-theme="classic"] :is(.classic-contact-details,.classic-section-details,.classic-regional-context) > summary { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.75rem; color: var(--teal-dark); font-size: .9rem; font-weight: 800; cursor: pointer; list-style: none; }
+[data-theme="classic"] :is(.classic-contact-details,.classic-section-details,.classic-regional-context) > summary::-webkit-details-marker { display: none; }
+[data-theme="classic"] :is(.classic-contact-details,.classic-section-details,.classic-regional-context)[open] > summary > svg:last-child { transform: rotate(180deg); }
+[data-theme="classic"] :is(.classic-contact-details,.classic-section-details,.classic-regional-context) > summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+[data-theme="classic"] .classic-contact-details .contact-directory { padding-top: .6rem; }
+[data-theme="classic"] .classic-work-preview { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin-top: .85rem; font-size: .88rem; }
+[data-theme="classic"] .classic-work-preview span { display: inline-flex; align-items: center; gap: .25rem; color: var(--muted); }
+[data-theme="classic"] .classic-regional-context { grid-column: 1 / -1; padding-block: .45rem; }
+[data-theme="classic"] .classic-regional-context > summary { justify-content: flex-start; flex-wrap: wrap; }
+[data-theme="classic"] .classic-regional-context > summary > span { display: inline-flex; align-items: center; gap: .5rem; }
+[data-theme="classic"] .classic-regional-context > summary > small { margin-left: auto; color: var(--muted); font-size: .78rem; font-weight: 500; }
+[data-theme="classic"] .classic-regional-context > summary > svg:last-child { flex-shrink: 0; }
+[data-theme="classic"] .classic-regional-context .water-resources-card { padding-inline: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+@media (max-width: 49rem) {
+  [data-theme="classic"] .classic-brief { grid-template-columns: 1fr; }
+  [data-theme="classic"] .classic-brief-actions { padding: .8rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
