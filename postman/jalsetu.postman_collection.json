@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "JalSetu API",
+    "description": "Integration tests for the resident reports API. Run against a server started with `npm run start:memory`, or with Firestore (emulator) after `npm run seed:messages`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "api", "value": "{{baseUrl}}/api/v1/jalsetu" }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code >= 400 || pm.request.method !== 'GET') {",
+          "  pm.test('envelope has every field', () => {",
+          "    const body = pm.response.json();",
+          "    ['status', 'code', 'text', 'description', 'userAction', 'recoveryURL'].forEach((key) => pm.expect(body).to.have.property(key));",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200', () => pm.response.to.have.status(200));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/healthz" }
+    },
+    {
+      "name": "POST report: success",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 REQ201', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().code).to.eql('REQ201'); });",
+        "pm.test('Success, no recovery URL', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('Success'); pm.expect(b.recoveryURL).to.eql(null); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"issueType\":\"noWater\"}" },
+        "url": "{{api}}/localities/wakad/reports"
+      }
+    },
+    {
+      "name": "POST report: Marathi envelope",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 in Marathi', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().text).to.eql('नोंद झाली.'); pm.expect(pm.response.json().code).to.eql('REQ201'); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept-Language", "value": "mr-IN,en;q=0.5" }],
+        "body": { "mode": "raw", "raw": "{\"issueType\":\"lowPressure\"}" },
+        "url": "{{api}}/localities/ravet/reports"
+      }
+    },
+    {
+      "name": "POST report: invalid issueType (400)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 REQ400', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('REQ400'); pm.expect(pm.response.json().recoveryURL).to.eql('/docs/errors/REQ400'); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"issueType\":\"flood\"}" },
+        "url": "{{api}}/localities/wakad/reports"
+      }
+    },
+    {
+      "name": "POST report: unknown locality (404)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('404 REQ404', () => { pm.response.to.have.status(404); pm.expect(pm.response.json().code).to.eql('REQ404'); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"issueType\":\"noWater\"}" },
+        "url": "{{api}}/localities/baner/reports"
+      }
+    },
+    {
+      "name": "GET summaries: filter by locality",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const body = pm.response.json();",
+        "pm.test('200 collection shape', () => { pm.response.to.have.status(200); pm.expect(body).to.have.keys('data', 'metadata'); pm.expect(body.metadata).to.have.keys('offset', 'limit', 'totalCount', 'links'); });",
+        "pm.test('only wakad', () => body.data.forEach((item) => pm.expect(item.localityId).to.eql('wakad')));",
+        "pm.test('noWater counted', () => pm.expect(body.data.find((item) => item.issueType === 'noWater').reportCount).to.be.at.least(1));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{api}}/reportSummaries?localityId=wakad" }
+    },
+    {
+      "name": "GET summaries: search",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('case-insensitive match', () => { pm.response.to.have.status(200); pm.response.json().data.forEach((item) => pm.expect(item.localityId).to.include('rav')); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{api}}/reportSummaries?localityId_contains=RAV" }
+    },
+    {
+      "name": "GET summaries: sort",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const counts = pm.response.json().data.map((item) => item.reportCount);",
+        "pm.test('descending counts', () => pm.expect(counts).to.eql([...counts].sort((a, b) => b - a)));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{api}}/reportSummaries?sort=reportCount:desc" }
+    },
+    {
+      "name": "GET summaries: pagination",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const meta = pm.response.json().metadata;",
+        "pm.test('limit applied, prev null on first page', () => { pm.expect(pm.response.json().data.length).to.be.at.most(1); pm.expect(meta.limit).to.eql(1); pm.expect(meta.links.prev).to.eql(null); });",
+        "pm.test('next link when more pages', () => { if (meta.totalCount > 1) pm.expect(meta.links.next).to.include('offset=1'); else pm.expect(meta.links.next).to.eql(null); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{api}}/reportSummaries?offset=0&limit=1" }
+    },
+    {
+      "name": "GET summaries: limit above 100 (400)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 REQ400', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('REQ400'); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{api}}/reportSummaries?limit=101" }
+    },
+    {
+      "name": "GET summaries: sort key not allowed (400)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 REQ400', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('REQ400'); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{api}}/reportSummaries?sort=createdDate:asc" }
+    },
+    {
+      "name": "Docs: error page",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 HTML', () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include('REQ404'); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/docs/errors/REQ404" }
+    }
+  ]
+}

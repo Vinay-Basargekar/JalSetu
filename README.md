@@ -8,7 +8,8 @@ JalSetu helps residents of Pune and Pimpri-Chinchwad find municipal water contac
 | --- | --- |
 | Browser | React, TypeScript, Tailwind CSS and Vite. Leaflet displays the OpenStreetMap basemap and approximate locality pins. |
 | Data | Typed records in `src/data.ts` so the demo can be reviewed and deployed without provisioning a database. The locality ID is separate from postal and service-area identifiers. |
-| Production | Node.js 22 and Express serve the built frontend and `/healthz` from one Cloud Run service. |
+| Production | Node.js 22 and Express serve the built frontend, `/healthz`, the resident reports API under `/api/v1/jalsetu` and its docs at `/docs`, all from one Cloud Run service. |
+| Live data | Firestore stores anonymous resident reports, daily counters and the localized API messages. |
 | Next data integration | Firestore for reviewed records, Cloud Storage for allowable source snapshots, and Cloud Run Jobs plus Cloud Scheduler for scheduled collection. Use Gemini for source-backed Marathi extraction or complaint wording when those workflows are ready. |
 
 ## Run locally
@@ -21,12 +22,28 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. The production build uses the same app and starts on port 8080 by default.
+Open the URL printed by Vite. Vite forwards `/api` to port 8080, so run the API server in a second terminal for resident reports. `start:memory` keeps reports in memory and needs no Google Cloud setup:
+
+```sh
+npm run start:memory
+```
+
+The production build uses the same app and starts on port 8080 by default. `npm start` uses Firestore.
 
 ```sh
 npm run build
 npm start
 ```
+
+### Tests
+
+```sh
+npm test                    # unit tests with coverage (fails below 85%)
+npm run start:memory        # in another terminal, after npm run build
+npm run test:integration    # Newman run of postman/jalsetu.postman_collection.json
+```
+
+To run against the Firestore emulator instead, start it with `gcloud emulators firestore start --host-port=localhost:8681`, then set `FIRESTORE_EMULATOR_HOST=localhost:8681` and `GOOGLE_CLOUD_PROJECT=jalsetu-local` before `npm run seed:messages` and `npm start`.
 
 ## Deploy to Google Cloud Run
 
@@ -39,6 +56,22 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 gcloud run deploy jalsetu --source . --region asia-south1 --allow-unauthenticated
 ```
 
+Resident reports need a Firestore database in the same project. Create it once, give the Cloud Run runtime service account access, and seed the API messages:
+
+```sh
+gcloud services enable firestore.googleapis.com
+gcloud firestore databases create --location=asia-south1
+gcloud iam service-accounts create jalsetu-run --display-name="JalSetu Cloud Run runtime"
+gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+  --member="serviceAccount:jalsetu-run@YOUR_PROJECT_ID.iam.gserviceaccount.com" --role="roles/datastore.user"
+gcloud auth application-default login
+GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID npm run seed:messages
+```
+
+Deploy with that service account so the app can reach Firestore and nothing else. Add this flag to the `gcloud run deploy` command above: `--service-account=jalsetu-run@YOUR_PROJECT_ID.iam.gserviceaccount.com`.
+
+The pilot uses project `jalsetu-pune`: Firestore `(default)` in asia-south1, with the runtime account `jalsetu-run@jalsetu-pune.iam.gserviceaccount.com`.
+
 `--allow-unauthenticated` makes the pilot public. Use `--no-allow-unauthenticated` for a private demo if public access is not intended. The app listens on Cloud Run's injected `PORT` on all interfaces. After deployment, open the service URL and check the home page, `/?area=dhayari` and `/healthz`.
 
 [Cloud Run source deployment, permissions and prerequisites](https://docs.cloud.google.com/run/docs/deploying-source-code) · [Cloud Run regions](https://docs.cloud.google.com/run/docs/locations)
@@ -49,6 +82,7 @@ gcloud run deploy jalsetu --source . --region asia-south1 --allow-unauthenticate
 - Search **वाकड**, **Baner**, **PCMC 16**, or a PIN such as **412101**. The map shows the selected locality, ward or postal boundary. A PIN can overlap several wards and does not determine the water officer for an individual address.
 - Switch between Tathawade and Punawale. They have different published engineering assignments and share one work-order record.
 - Compare Wakad’s published tender amount and work-order stage with Dhayari’s tender estimate. Both cards explicitly indicate the payment evidence gap.
+- On a locality, **Water today** shows the official supply status, and **Is your water okay today?** lets a resident report a problem with one tap and see how many neighbours reported the same thing. Open `/docs` for the API.
 - Prepare and edit a Marathi or English complaint. The draft stays in the browser. The resident can copy it and separately open the published municipal channel.
 
 ## Visual credits
@@ -69,6 +103,18 @@ The portal uses reviewed source-backed snapshots. The screen identifies the sour
 
 Nagrik documents the distinction between open procurement listings and manually supervised historical searches. Neer Vazhvu documents a promising PMC tanker register and why recipient information should be aggregated before publication. JalSetu’s seed uses the linked municipal documents for public procurement and responsibility records. [Nagrik methodology](https://nagrik.in.net/pune/sources) · [Neer Vazhvu Pune sources](https://www.neervazhvu.org/pune/about)
 
+
+## Water today
+
+`src/supply.ts` holds per-locality supply timings (`schedules`) and planned shutdown or reduced-supply notices (`notices`). Both lists start empty, so every locality shows "Not verified". Add a record only from a PMC or PCMC press note, water department circular or other official source, and include its link. Notice times are ISO 8601 UTC. A notice that starts within 72 hours shows as "Disruption planned". Ward and PIN views list notices for every locality pin inside them.
+
+## Resident reports
+
+Residents can send one anonymous report per locality per day: no water, low pressure, dirty water or a pipeline leak. The page shows today's counts so neighbours can see whether a problem is widespread. Reports do not reach PMC or PCMC, and the page says so next to the official complaint button.
+
+- API: `POST /api/v1/jalsetu/localities/{localityId}/reports` and `GET /api/v1/jalsetu/reportSummaries`. Both are Public and documented in `swagger.yaml` and at `/docs`.
+- Privacy: a report stores only the locality, issue type, day and timestamp. Client IPs are used for an in-memory rate limit (10 reports per hour) and are never stored. The browser remembers that it reported today in `localStorage`.
+- Counts are unverified self-reports and can be gamed by someone changing networks. Treat them as a signal, not evidence.
 
 ## Postal search data
 

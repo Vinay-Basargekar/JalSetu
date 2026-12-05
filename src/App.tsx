@@ -4,7 +4,7 @@ import {
   ArrowRight, ArrowUpRight, Check, Clipboard,
   Building2, Droplet, Globe2, HardHat, Link2, MapPin, Newspaper, Phone, X,
 } from 'lucide-react'
-import { authorities, checkedOn, directory, localities, news, pmcCare, works, worksIndex, words } from './data'
+import { authorities, checkedOn, directory, issues, localities, news, pmcCare, works, worksIndex } from './data'
 import type { Language, Locality, LocalNews, WaterWork } from './data'
 import { formatAmount } from './TenderBreakdown'
 import { WorksShowcase } from './WorksShowcase'
@@ -20,6 +20,8 @@ import { nagrikPune, neerPune, pcRegionalDirectory, pmcWardDirectory } from './c
 import { ExternalLink } from './ExternalLink'
 import { localitiesInWard, wardGeometrySource, wardName, wardSources } from './wards'
 import type { Ward } from './wards'
+import { AreaNotices, WaterToday } from './WaterToday'
+import { ResidentReports } from './ResidentReports'
 
 const copy = {
   en: {
@@ -40,7 +42,6 @@ const copy = {
     all: 'All records', tender: 'Tender published', workOrder: 'Work order issued',
     tenderAmount: 'Published tender amount', estimate: 'Tender estimate', missingAmount: 'Amount unavailable',
     payment: 'Payment unverified', source: 'Source', agreement: 'Agreement', noWorks: 'No matching works in this collection.',
-    noNotice: 'No current official notice on file', unknown: 'Water availability has not been verified.',
     noNews: 'No local news in this collection.', news: 'News report', read: 'Read report',
     footer: 'Independent civic information for Pune and Pimpri-Chinchwad.',
     directoryLabel: 'PCMC water directory', worksSourceLabel: 'PCMC work orders',
@@ -75,7 +76,6 @@ const copy = {
     all: 'सर्व नोंदी', tender: 'निविदा प्रसिद्ध', workOrder: 'कार्यादेश जारी',
     tenderAmount: 'प्रसिद्ध निविदा रक्कम', estimate: 'निविदेची अंदाजित रक्कम', missingAmount: 'रक्कम उपलब्ध नाही',
     payment: 'देयकाची पुष्टी उपलब्ध नाही', source: 'स्रोत', agreement: 'करारनामा', noWorks: 'या संग्रहात जुळणारी कामे सापडली नाहीत.',
-    noNotice: 'सध्याची अधिकृत सूचना उपलब्ध नाही', unknown: 'पाण्याची उपलब्धता पडताळलेली नाही.',
     noNews: 'या संग्रहात स्थानिक बातम्या नाहीत.', news: 'बातमी', read: 'बातमी वाचा',
     footer: 'पुणे आणि पिंपरी चिंचवडसाठी स्वतंत्र नागरी माहिती.',
     directoryLabel: 'PCMC पाणीपुरवठा संपर्क', worksSourceLabel: 'PCMC कार्यादेश',
@@ -93,13 +93,6 @@ const copy = {
     copyError: 'मसुदा निवडून स्वतः कॉपी करा.', complaint: 'पाणीपुरवठ्याविषयी तक्रार',
   },
 }
-
-const issues = [
-  words('No water supply', 'पाणी येत नाही'),
-  words('Low pressure', 'पाण्याचा दाब कमी आहे'),
-  words('Dirty water', 'गढूळ पाणी येत आहे'),
-  words('Pipeline leak', 'जलवाहिनीला गळती आहे'),
-]
 
 const formatDate = (date: string, language: Language) => new Intl.DateTimeFormat(
   language === 'en' ? 'en-IN' : 'mr-IN',
@@ -194,7 +187,7 @@ function ComplaintDialog({ locality, language, dialog }: {
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const area = locality.name[language]
-    const description = issues[Number(issue)][language]
+    const description = issues[Number(issue)].label[language]
     const authority = authorities[locality.authority].name[language]
     setStatus('')
     setDraft(language === 'en'
@@ -223,7 +216,7 @@ function ComplaintDialog({ locality, language, dialog }: {
     <form method="post" aria-labelledby="complaint-heading" onSubmit={generate} className="draft-form">
       <label htmlFor="issue">{t.issue}</label>
       <select id="issue" name="issue" value={issue} onChange={(event) => setIssue(event.target.value)}>
-        {issues.map((item, index) => <option key={item.en} value={index}>{item[language]}</option>)}
+        {issues.map((item, index) => <option key={item.type} value={index}>{item.label[language]}</option>)}
       </select>
       <label htmlFor="details">{t.details}</label>
       <textarea id="details" name="details" rows={3} maxLength={1000} required value={details}
@@ -277,6 +270,7 @@ function WardPanel({ ward, language, onSelect }: {
       </ul> : <p className="no-news">{t.noWardRecords}</p>}
       <p className="area-context">{t.wardScope}</p>
     </section>
+    <AreaNotices localityIds={areas.map(({ id }) => id)} language={language} />
     <div className="ward-area-links">
       <a className="text-link" href={'tel:' + authority.helpline}>
         <Phone size={16} aria-hidden="true" />{authority.helpName} · {authority.helpline}
@@ -447,6 +441,10 @@ export function App() {
             {shareState === 'manual' && <input className="share-input" aria-label={t.manualShare} readOnly
               value={locationUrl(place, language).href} onFocus={(event) => event.currentTarget.select()} />}
             <span role="status" className="sr-only">{shareState === 'copied' ? t.shared : shareState === 'manual' ? t.manualShare : ''}</span>
+            <div className="area-live">
+              <WaterToday localityId={locality.id} language={language} />
+              <ResidentReports key={locality.id} locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />
+            </div>
             <AreaContacts locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />
           </section>}
         </div>

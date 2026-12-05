@@ -2,6 +2,7 @@ import { ArrowRight, MapPin } from 'lucide-react'
 import { localities } from './data'
 import type { Language } from './data'
 import { ExternalLink } from './ExternalLink'
+import { AreaNotices } from './WaterToday'
 import { areaDestination, placeName, pinDestination, postalSource, wardDestination, wards } from './searchIndex'
 import type { Destination, PostalArea } from './searchIndex'
 
@@ -20,6 +21,7 @@ export function PostalPanel({pin,language,onSelect}: {pin: PostalArea; language:
       </li>)}</ul> : <p className="area-context">{mr ? 'या टपाल क्षेत्रातील स्थानिक संपर्क अद्याप नोंदवलेले नाहीत.' : 'JalSetu has no indexed locality contacts inside this postal boundary yet.'}</p>}
       <p className="area-context">{mr ? 'परिसरांच्या खुणा अंदाजे आहेत. पाणीपुरवठ्याचे सेवा क्षेत्र आणि पिन सीमा वेगवेगळ्या असू शकतात.' : 'Locality pins are approximate. Water service areas can cross postal boundaries.'}</p>
     </section>
+    <AreaNotices localityIds={pin.localities} language={language} />
     <h3>{mr ? 'या टपाल क्षेत्राला छेदणारे प्रभाग' : 'Electoral wards overlapping this PIN'}</h3>
     <p className="area-context">{mr ? 'पिनची सीमा नकाशावर दाखवली आहे. तुमचा नेमका प्रभाग तुमच्या पत्त्यावर अवलंबून असतो.' : 'The outline shows the postal area. Your street address determines which ward serves you.'}</p>
     {pin.wards.length ? <div className="postal-wards">{pin.wards.map(id=>{

@@ -10,11 +10,18 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "start:memory": "node server/index.mjs --memory",
+    "test": "vitest run --coverage",
+    "test:integration": "newman run postman/jalsetu.postman_collection.json",
+    "seed:messages": "node server/scripts/seed-messages.mjs"
   },
   "dependencies": {
+    "@google-cloud/firestore": "^7.11.0",
     "express": "^5.2.1",
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.8.0"
   },
   "devDependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.0",
@@ -27,6 +34,10 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "@vitest/coverage-v8": "^3.2.4",
+    "newman": "^6.2.1",
+    "supertest": "^7.1.4",
+    "vitest": "^3.2.4",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

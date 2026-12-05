@@ -4,6 +4,16 @@ export type Authority = 'PCMC' | 'PMC'
 
 export const words = (en: string, mr: string): Localized => ({ en, mr })
 
+export type IssueType = 'noWater' | 'lowPressure' | 'dirtyWater' | 'pipelineLeak'
+
+// Shared by the complaint dialog and resident reports. `type` is the API's issueType value.
+export const issues: { type: IssueType; label: Localized }[] = [
+  { type: 'noWater', label: words('No water supply', 'पाणी येत नाही') },
+  { type: 'lowPressure', label: words('Low pressure', 'पाण्याचा दाब कमी आहे') },
+  { type: 'dirtyWater', label: words('Dirty water', 'गढूळ पाणी येत आहे') },
+  { type: 'pipelineLeak', label: words('Pipeline leak', 'जलवाहिनीला गळती आहे') },
+]
+
 export interface Source {
   label: string
   url: string

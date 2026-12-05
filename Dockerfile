@@ -11,6 +11,7 @@ WORKDIR /app
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node server ./server
+COPY --chown=node:node swagger.yaml ./
 USER node
 EXPOSE 8080
 CMD ["node", "server/index.mjs"]

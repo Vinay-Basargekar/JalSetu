@@ -414,3 +414,24 @@ textarea { resize: vertical; }
 .channel-list { grid-template-columns: 1fr; gap: .3rem; }
 .office-group .office-address { padding-top: .45rem; }
 @media (width > 49rem) { .map-panel { align-self: start; } }
+
+/* Water today and resident reports */
+.area-live { display: grid; gap: .65rem; margin-top: 1.3rem; }
+.area-live + .contact-directory { margin-top: .65rem; }
+.water-today-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; }
+.supply-pill { padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 830; color: var(--muted); background: var(--soft); border: 1px solid var(--line); }
+.supply-pill[data-state="scheduled"] { color: var(--teal-dark); }
+.supply-pill[data-state="upcoming"], .supply-pill[data-state="reduced"] { color: #7a4b00; background: #fdf1d8; border-color: #ecd29c; }
+.supply-pill[data-state="shutdown"] { color: #8a1c1c; background: #fbe4e1; border-color: #efbab3; }
+.supply-notices { display: grid; gap: .5rem; padding-block: .45rem; }
+.supply-notice { display: grid; gap: .2rem; font-size: .86rem; }
+.supply-notice + .supply-notice { border-top: 1px solid var(--line); padding-top: .5rem; }
+.supply-notice-title { font-weight: 830; }
+.supply-notice-time, .supply-schedule p { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; color: var(--muted); }
+.water-today .area-context, .resident-reports .area-context { padding-block: .3rem; }
+.report-total { padding-block: .35rem; font-weight: 810; }
+.report-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .45rem; }
+.report-buttons .button { justify-content: space-between; text-align: start; }
+.report-buttons .button:disabled { opacity: .65; cursor: not-allowed; }
+.report-count { min-width: 1.8rem; padding: .05rem .45rem; border-radius: 999px; text-align: center; background: var(--paper); border: 1px solid var(--line); }
+.report-status:not(:empty) { padding-top: .4rem; font-size: .86rem; font-weight: 810; color: var(--teal-dark); }

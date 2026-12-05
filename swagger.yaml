@@ -1,0 +1,256 @@
+openapi: 3.0.3
+info:
+  title: JalSetu API
+  version: 1.0.0
+  description: |
+    Anonymous resident water-issue reports for Pune and Pimpri-Chinchwad localities.
+    Reports are not complaints: they do not reach PMC or PCMC. No personal data is stored.
+
+    Every endpoint here is classified **Public**.
+servers:
+  - url: /api/v1/jalsetu
+tags:
+  - name: Reports
+paths:
+  /localities/{localityId}/reports:
+    post:
+      tags: [Reports]
+      operationId: createReport
+      summary: Report a water issue for today
+      description: |
+        Records one anonymous report for the locality on today's date (Asia/Kolkata).
+        Each client IP may send 10 reports per hour; above that the API returns 403 with REQ403.
+        Classification: Public.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: localityId
+          in: path
+          required: true
+          description: Locality ID. Allowed characters are a-z, 0-9 and hyphen.
+          schema: { type: string, pattern: '^[a-z0-9-]{1,40}$' }
+          example: wakad
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportRequest' }
+            example: { issueType: noWater }
+      responses:
+        '201':
+          description: Report recorded (REQ201).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatusMessage' }
+              example:
+                status: Success
+                code: REQ201
+                text: Report recorded.
+                description: Your anonymous report has been counted for today.
+                userAction: To get the issue fixed, also contact the municipal water department.
+                recoveryURL: null
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/TooManyReports' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '408': { $ref: '#/components/responses/Timeout' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /reportSummaries:
+    get:
+      tags: [Reports]
+      operationId: listReportSummaries
+      summary: List report counts per locality, day and issue type
+      description: |
+        Paginated. Filters are ANDed. `localityId_contains` is a case-insensitive substring search.
+        Sort keys: reportCount, date, localityId, issueType, lastReportedDate. `reportSummaryId` is always the final sort key.
+        Classification: Public.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - name: localityId
+          in: query
+          schema: { type: string, pattern: '^[a-z0-9-]{1,40}$' }
+          example: wakad
+        - name: date
+          in: query
+          description: Day in Asia/Kolkata, YYYY-MM-DD.
+          schema: { type: string, format: date }
+          example: '2026-12-05'
+        - name: issueType
+          in: query
+          schema: { $ref: '#/components/schemas/IssueType' }
+        - name: localityId_contains
+          in: query
+          schema: { type: string, pattern: '^[A-Za-z0-9 -]{1,40}$' }
+          example: wak
+        - name: sort
+          in: query
+          description: Comma-separated `attributeName:asc|desc`. Direction defaults to asc.
+          schema: { type: string }
+          example: reportCount:desc,localityId:asc
+      responses:
+        '200':
+          description: Report summaries.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedList'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/ReportSummary' }
+              example:
+                data:
+                  - reportSummaryId: wakad_2026-12-05_noWater
+                    localityId: wakad
+                    date: '2026-12-05'
+                    issueType: noWater
+                    reportCount: 7
+                    lastReportedDate: '2026-12-05T03:41:00Z'
+                metadata:
+                  offset: 0
+                  limit: 10
+                  totalCount: 1
+                  links:
+                    self: /api/v1/jalsetu/reportSummaries?offset=0&limit=10&localityId=wakad
+                    next: null
+                    prev: null
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '408': { $ref: '#/components/responses/Timeout' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+components:
+  parameters:
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      description: Response language for `text`, `description` and `userAction`. Supported en and mr; anything else falls back to en.
+      schema: { type: string, pattern: '^[A-Za-z0-9*,;=. -]{0,256}$' }
+      example: mr-IN,en;q=0.8
+    Offset:
+      name: offset
+      in: query
+      description: Items to skip.
+      schema: { type: integer, minimum: 0, default: 0 }
+    Limit:
+      name: limit
+      in: query
+      description: Items to return. Values above 100 are rejected with 400.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+
+  schemas:
+    IssueType:
+      type: string
+      enum: [noWater, lowPressure, dirtyWater, pipelineLeak]
+    ReportRequest:
+      type: object
+      additionalProperties: false
+      required: [issueType]
+      properties:
+        issueType: { $ref: '#/components/schemas/IssueType' }
+    ReportSummary:
+      type: object
+      required: [reportSummaryId, localityId, date, issueType, reportCount, lastReportedDate]
+      properties:
+        reportSummaryId: { type: string, example: wakad_2026-12-05_noWater }
+        localityId: { type: string, nullable: true }
+        date: { type: string, format: date, nullable: true }
+        issueType: { allOf: [{ $ref: '#/components/schemas/IssueType' }], nullable: true }
+        reportCount: { type: integer, minimum: 0 }
+        lastReportedDate: { type: string, format: date-time, nullable: true }
+    StatusMessage:
+      type: object
+      required: [status, code, text, description, userAction, recoveryURL]
+      properties:
+        status: { type: string, enum: [Success, Informational, Critical] }
+        code: { type: string, example: REQ201 }
+        text: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        userAction: { type: string, nullable: true }
+        recoveryURL: { type: string, nullable: true, example: /docs/errors/REQ400 }
+    PaginatedList:
+      type: object
+      required: [data, metadata]
+      properties:
+        data:
+          type: array
+          items: {}
+        metadata:
+          type: object
+          required: [offset, limit, totalCount, links]
+          properties:
+            offset: { type: integer }
+            limit: { type: integer }
+            totalCount: { type: integer }
+            links:
+              type: object
+              required: [self, next, prev]
+              properties:
+                self: { type: string }
+                next: { type: string, nullable: true }
+                prev: { type: string, nullable: true }
+
+  responses:
+    BadRequest:
+      description: Invalid request or payload (REQ400).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StatusMessage' }
+          example:
+            status: Critical
+            code: REQ400
+            text: Invalid request.
+            description: The issueType value is not allowed.
+            userAction: Correct the request and retry.
+            recoveryURL: /docs/errors/REQ400
+    TooManyReports:
+      description: Report rate limit exceeded (REQ403). The standard has no 429.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StatusMessage' }
+          example:
+            status: Critical
+            code: REQ403
+            text: Too many reports.
+            description: This connection has sent too many reports in the last hour.
+            userAction: Wait an hour before reporting again.
+            recoveryURL: /docs/errors/REQ403
+    NotFound:
+      description: Unknown locality (REQ404).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StatusMessage' }
+          example:
+            status: Critical
+            code: REQ404
+            text: Resource not found.
+            description: Nothing exists at /api/v1/jalsetu/localities/baner.
+            userAction: Verify the locality ID and retry.
+            recoveryURL: /docs/errors/REQ404
+    Timeout:
+      description: Request timeout (REQ408).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StatusMessage' }
+          example:
+            status: Critical
+            code: REQ408
+            text: Request timeout.
+            description: The server did not finish the request in time.
+            userAction: Retry the request.
+            recoveryURL: /docs/errors/REQ408
+    ServerError:
+      description: Internal server error (REQ500).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StatusMessage' }
+          example:
+            status: Critical
+            code: REQ500
+            text: Internal server error.
+            description: An unexpected error occurred.
+            userAction: Retry later.
+            recoveryURL: /docs/errors/REQ500
