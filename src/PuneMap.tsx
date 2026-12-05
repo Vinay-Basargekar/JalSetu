@@ -335,6 +335,9 @@ export function PuneMap({ locality, language, onSelect, ward, onWardSelect, post
         <a className="text-link" href="#my-area">{labels.details[language]}<ArrowDown size={15} aria-hidden="true" /></a>
       </div>
       <p id="map-help" className="map-help">{labels.help[language]}</p>
+      <p className="map-compact-note">{mode === 'wards'
+        ? (language === 'en' ? 'Ward colours are not water status.' : 'प्रभागांचे रंग पाणीपुरवठ्याची स्थिती दाखवत नाहीत.')
+        : (language === 'en' ? 'Map pins are approximate.' : 'नकाशावरील खुणा अंदाजे आहेत.')}</p>
       {postal && <div className="postal-key" role="status"><i aria-hidden="true" />{language === 'en' ? 'Postal boundary' : 'पिनची सीमा'} · {postal.code}
         {!postalData && (postalError ? <button type="button" className="text-link" onClick={() => setPostalRetry(n => n+1)}>{language === 'en' ? 'Retry postal outline' : 'सीमा पुन्हा लोड करा'}</button> : '…')}
       </div>}

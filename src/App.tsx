@@ -337,6 +337,7 @@ export function App() {
   const mapHeading = useRef<HTMLElement>(null)
   const [filter, setFilter] = useState<'all' | WaterWork['stage']>('all')
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'manual'>('idle')
+  const [contactsOpen, setContactsOpen] = useState(true)
   const locationSearch = useRef(window.location.search)
   const heading = useRef<HTMLHeadingElement>(null)
   const focusArea = useRef(false)
@@ -370,6 +371,10 @@ export function App() {
     document.documentElement.lang = language
     document.title = scopeName + ' · JalSetu'
   }, [language, scopeName])
+
+  useEffect(() => {
+    setContactsOpen(true)
+  }, [locality.id])
 
   function choose(next: Destination, nextLanguage = language) {
     const url = locationUrl(next, nextLanguage)
@@ -493,7 +498,8 @@ export function App() {
             {shareState === 'manual' && <input className="share-input" aria-label={t.manualShare} readOnly
               value={locationUrl(place, language).href} onFocus={(event) => event.currentTarget.select()} />}
             <span role="status" className="sr-only">{shareState === 'copied' ? t.shared : shareState === 'manual' ? t.manualShare : ''}</span>
-            {appearance.theme === 'classic' ? <details key={locality.id} className="classic-contact-details" open>
+            {appearance.theme === 'classic' ? <details className="classic-contact-details" open={contactsOpen}
+              onToggle={event => setContactsOpen(event.currentTarget.open)}>
               <summary>{t.allContacts}<ChevronDown size={18} aria-hidden="true" /></summary>
               <AreaContacts locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />
             </details> : <AreaContacts locality={locality} language={language} onComplaint={() => dialog.current?.showModal()} />}
@@ -528,14 +534,14 @@ export function App() {
           </section>
           <section id="updates" className="content-card" aria-labelledby="updates-heading">
             <div className="section-heading"><h2 id="updates-heading"><Newspaper size={22} aria-hidden="true" />{t.updates}</h2></div>
-            {appearance.theme === 'classic' ? <details className="classic-section-details">
+            {appearance.theme === 'classic' ? <details key={placeKey(place)} className="classic-section-details" open>
               <summary>{t.showUpdates} ({localNews.length})<ChevronDown size={18} aria-hidden="true" /></summary>
               {localNews.length ? localNews.map((item) => <UpdateCard key={item.id} item={item} language={language} />)
                 : <p className="no-news">{t.noNews}</p>}
             </details> : localNews.length ? localNews.map((item) => <UpdateCard key={item.id} item={item} language={language} />)
               : <p className="no-news">{t.noNews}</p>}
           </section>
-          {appearance.theme === 'classic' ? <details id="regional" className="classic-regional-context content-card">
+          {appearance.theme === 'classic' ? <details key={placeKey(place)} id="regional" className="classic-regional-context content-card" open>
             <summary><span><Waves size={21} aria-hidden="true" />{t.regionalContext}</span><small>{language === 'en' ? 'Snapshot: 3 Dec 2026 · not a local supply reading' : 'नोंद: ३ डिसेंबर २०२६ · स्थानिक पुरवठ्याची नोंद नाही'}</small><ChevronDown size={18} aria-hidden="true" /></summary>
             <WaterResources language={language} />
           </details> : <WaterResources language={language} />}
