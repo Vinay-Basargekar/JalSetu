@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Find your local water authority, public works and water updates in Pune and Pimpri-Chinchwad." />
+    <meta name="theme-color" content="#f5f7f6" />
+    <script>
+      try {
+        const theme = localStorage.getItem('jalsetu.theme')
+        if (theme === 'nouveau' || theme === 'minimal') {
+          document.documentElement.dataset.theme = theme
+          document.querySelector('meta[name="theme-color"]').content = theme === 'nouveau' ? '#4a3527' : '#ffffff'
+        }
+      } catch { /* Use the default theme when storage is unavailable. */ }
+    </script>
+    <title>JalSetu — Water in your area</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>JalSetu needs JavaScript to search the locality directory. PCMC SARATHI: 8888006666. PMC CARE: 18001030222.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
